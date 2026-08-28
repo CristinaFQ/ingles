@@ -1,0 +1,16 @@
+{
+  "name": "English — Inglés desde cero",
+  "short_name": "English",
+  "description": "Curso de inglés en español para empezar de nada. Con repetición espaciada y sin conexión.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EBE7DD",
+  "theme_color": "#D4500A",
+  "lang": "es",
+  "icons": [
+    { "src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

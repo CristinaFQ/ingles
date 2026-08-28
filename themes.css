@@ -1,0 +1,44 @@
+/* Temas. Cada curso elige el suyo con meta.theme; app.js lo pone en <html data-theme>.
+   Añadir un idioma = añadir un bloque aquí. La estructura vive en app.css. */
+
+/* --- Hebreo: tekhelet (el azul del hilo del tzitzit) y ocre de manuscrito.
+       Oscuro a propósito: se estudia en aviones y en sofás de noche. --- */
+:root[data-theme="hebreo"]{
+  --bg:#0E1729; --card:#16223C; --raise:#1F2E4D; --line:#2A3A5C;
+  --accent:#D9A441; --accent-dim:#8A6C2B; --ink:#F3EDE0; --muted:#8A9AB8;
+  --ok:#79C49B; --no:#DE6E5C; --on-accent:#14202f;
+  --tint:rgba(217,164,65,.08); --tint-line:#8A6C2B;
+  --script:"Frank Ruehl CLM","David","Arial Hebrew","Times New Roman","Noto Serif Hebrew",serif;
+  --disp:"Palatino Linotype",Palatino,"Iowan Old Style",Georgia,serif;
+  --today-bg:linear-gradient(135deg,#1d2b4a,#16223C);
+}
+
+/* --- Francés: verde vagón del metro de París y latón de las bocas de Guimard,
+       sobre papel. Claro, porque el francés se estudia con luz de café. --- */
+:root[data-theme="frances"]{
+  --bg:#F2EEE3; --card:#FBF8F1; --raise:#E7E0CE; --line:#DCD3BE;
+  --accent:#0E5A42; --accent-dim:#7E9A8B; --ink:#1E2A26; --muted:#6E7A73;
+  --ok:#0E5A42; --no:#B5462F; --on-accent:#FBF8F1;
+  --tint:rgba(14,90,66,.07); --tint-line:#A8853F;
+  --script:"Didot","Bodoni 72","Playfair Display","Times New Roman",Georgia,serif;
+  --disp:"Optima","Palatino Linotype",Palatino,Georgia,serif;
+  --today-bg:linear-gradient(135deg,#E9F0EA,#FBF8F1);
+}
+:root[data-theme="frances"] .brand{letter-spacing:.02em}
+:root[data-theme="frances"] .unit .num{font-size:17px;font-family:var(--disp);color:var(--accent-dim)}
+:root[data-theme="frances"] nav button i{font-size:15px;font-family:var(--disp)}
+
+/* --- Inglés: papel de bolsillo Penguin. Naranja de portada, negro de tinta y
+       Gill Sans, que es de Eric Gill y de 1928. Nada de Union Jack. --- */
+:root[data-theme="ingles"]{
+  --bg:#EBE7DD; --card:#FFFFFF; --raise:#E0DACB; --line:#D6CFBE;
+  --accent:#D4500A; --accent-dim:#A5744F; --ink:#1A1A1A; --muted:#6E6A62;
+  --ok:#2F7D4F; --no:#B5342A; --on-accent:#FFFFFF;
+  --tint:rgba(212,80,10,.08); --tint-line:#E0A277;
+  --script:"Gill Sans","Gill Sans MT","Futura","Avenir Next",system-ui,sans-serif;
+  --disp:"Baskerville","Libre Baskerville","Times New Roman",Georgia,serif;
+  --today-bg:linear-gradient(135deg,#FBEFE6,#FFFFFF);
+}
+:root[data-theme="ingles"] .brand{font-weight:600;letter-spacing:-.01em}
+:root[data-theme="ingles"] .unit .num{font-size:16px;font-family:var(--disp);color:var(--accent-dim)}
+:root[data-theme="ingles"] nav button i{font-size:17px}
