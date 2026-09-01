@@ -173,3 +173,13 @@ h3.sec{margin:26px 0 10px;font-family:var(--disp);font-size:17px;font-weight:400
   color:var(--ink)}
 
 .sheet.ref{margin-top:10px;padding-top:6px;border-top:1px solid var(--line)}
+
+/* ----- navegación dentro de la lección ----- */
+.top .x{font-size:20px;line-height:1;padding:6px 12px;border-radius:10px;
+  background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.top .x:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.top .x:disabled{opacity:.3;cursor:default}
+.top .menu{margin-left:auto;padding:6px 14px;border-radius:10px;font-size:13px;
+  background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.top .menu:hover{color:var(--accent);border-color:var(--accent)}
+.top .crumb{flex:1;text-align:center}

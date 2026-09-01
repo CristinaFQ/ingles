@@ -1,9 +1,10 @@
 /* Cachea la app entera en la primera visita. A partir de ahí funciona sin conexión.
    Al publicar cambios, sube VERSION: fuerza a los dispositivos a bajar lo nuevo. */
-const VERSION = "ingles-v1";
+const VERSION = "ingles-v2";
 const FILES = ["./", "./index.html", "./app.css", "./themes.css", "./app.js", "./store.js",
   "./exercises.js", "./audio.js", "./content/course.js", "./manifest.webmanifest",
-  "./icons/icon-180.png", "./icons/icon-512.png"];
+  "./icons/icon-180.png", "./icons/icon-192.png", "./icons/icon-512.png",
+  "./icons/icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

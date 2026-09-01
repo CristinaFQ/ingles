@@ -21,7 +21,8 @@ document.documentElement.dataset.rtl = String(!!META.rtl);
 document.title = `${META.brand} · ${META.name} desde cero`;
 
 let view = "home";
-let ses = null;      // { queue, i, selected, checked, wasOk, title, unitId }
+let ses = null;      // { queue, i, selected, checked, wasOk, title, unitId, answers }
+let guarded = false; // hay una entrada de historial que consumir con el botón atrás
 let updateReady = false;
 
 audio.init(META.voice, () => { if (view === "home" || view === "stats") VIEWS[view](); });
@@ -79,6 +80,10 @@ function word(item, cls = "") {
 
 function home() {
   view = "home";
+  ses = null;
+  // si habíamos metido la entrada de mentira, la consumimos al volver al menú:
+  // así el botón atrás desde aquí sale de la app a la primera y no a la segunda
+  if (guarded) { guarded = false; history.back(); }
   const done = COURSE.units.filter(u => store.unitDone(u.id)).length;
   const pct = Math.round(done / COURSE.units.length * 100);
   const pending = store.due().length;
@@ -100,6 +105,7 @@ function home() {
 
 function practice() {
   view = "practice";
+  armBack();
   const ids = store.due(), c = store.counts();
   app.innerHTML = header() +
     `<p class="lede">Repaso</p>
@@ -116,6 +122,7 @@ function practice() {
 
 function dict() {
   view = "dict";
+  armBack();
   app.innerHTML = header() +
     `<input class="search" id="q" placeholder="Buscar en español o en ${esc(META.name.toLowerCase())}"
        autocomplete="off" autocorrect="off" spellcheck="false">
@@ -167,6 +174,7 @@ function reference() {
 
 function stats() {
   view = "stats";
+  armBack();
   const s = store.state(), c = store.counts();
   app.innerHTML = header() +
     `<p class="lede">Progreso</p><p class="sub">Todo se guarda en este dispositivo. Nada sale de aquí.</p>
@@ -182,8 +190,9 @@ function stats() {
        ? toggle("audio", "Pronunciación en voz alta", "Usa la voz del dispositivo. Sin conexión.")
          + toggle("autoplay", "Sonar sola en las fichas", "Al presentar una palabra nueva.")
        : `<div class="tipbox">No encuentro voz de ${esc(META.name.toLowerCase())} en este dispositivo.
-          En iPhone: Ajustes → Accesibilidad → Contenido leído → Voces. Se descarga una vez
-          y luego funciona en avión.</div>`}
+          En Android: Ajustes → Accesibilidad → Salida de texto a voz → idiomas.
+          En iPhone: Ajustes → Accesibilidad → Contenido leído → Voces.
+          Se descarga una vez y luego funciona sin conexión.</div>`}
      ${toggle("typing", "Ejercicios de escritura", "Escribir la pronunciación, no solo elegir.")}
      <h3 class="sec">Datos</h3>
      <button class="ghost" data-export="1">Exportar progreso</button>
@@ -195,7 +204,9 @@ function stats() {
 
 function startUnit(id) {
   const u = COURSE.units.find(x => x.id === id);
-  ses = { queue: forUnit(u, ALL, L, opts()), i: 0, selected: null, checked: false, title: u.title, unitId: id };
+  ses = { queue: forUnit(u, ALL, L, opts()), i: 0, selected: null, checked: false,
+          answers: {}, title: u.title, unitId: id };
+  armBack();
   step();
 }
 
@@ -203,8 +214,9 @@ function startSession(mode) {
   const seen = new Set(Object.keys(store.state().cards));
   const queue = mode === "due" ? forReview(store.due(), ALL, L, opts()) : freePractice(ALL, seen, L, opts());
   if (!queue.length) return practice();
-  ses = { queue, i: 0, selected: null, checked: false,
+  ses = { queue, i: 0, selected: null, checked: false, answers: {},
           title: mode === "due" ? "Repaso del día" : "Práctica libre", unitId: null };
+  armBack();
   step();
 }
 
@@ -272,8 +284,11 @@ function step() {
       : `<button class="cta" data-check="1" ${e.kind !== "type" && ses.selected === null ? "disabled" : ""}>Comprobar</button>`;
 
   app.innerHTML = header() + `<div class="rail"><i style="width:${pct}%"></i></div>
-    <div class="top"><button class="x" data-view="home">✕</button>
-      <span class="crumb">${esc(ses.title)} · ${ses.i + 1}/${ses.queue.length}</span></div>
+    <div class="top">
+      <button class="x" data-back="1" aria-label="Anterior" ${ses.i === 0 ? "disabled" : ""}>←</button>
+      <span class="crumb">${esc(ses.title)} · ${ses.i + 1}/${ses.queue.length}</span>
+      <button class="menu" data-view="home">Menú</button>
+    </div>
     <div class="stage">${body}<div class="foot">${foot}</div></div>`;
 
   if ((e.kind === "choice" || e.kind === "listen") && ses.checked)
@@ -298,14 +313,32 @@ function check() {
     ? e.options[ses.selected] === e.answer
     : accepts(document.getElementById("tx").value, e.answer);
   ses.checked = true; ses.wasOk = ok;
+  ses.answers[ses.i] = { selected: ses.selected, wasOk: ok };   // para poder volver atrás
   store.grade(e.id, ok);
   if (!ok) ses.queue.push(Object.assign({}, e));   // vuelve al final de esta sesión
   step();
 }
 
+/** Coloca la sesión en la posición i, recuperando la respuesta si ya la diste.
+    Así al retroceder ves lo que contestaste y no se vuelve a puntuar. */
+function goTo(i) {
+  ses.i = i;
+  const seen = ses.answers[i];
+  ses.selected = seen ? seen.selected : null;
+  ses.checked = !!seen;
+  ses.wasOk = seen ? seen.wasOk : false;
+}
+
 function next() {
-  ses.i++; ses.selected = null; ses.checked = false;
-  ses.i >= ses.queue.length ? finish() : step();
+  if (ses.i + 1 >= ses.queue.length) return finish();
+  goTo(ses.i + 1);
+  step();
+}
+
+function back() {
+  if (ses.i === 0) return home();
+  goTo(ses.i - 1);
+  step();
 }
 
 function finish() {
@@ -321,12 +354,31 @@ function finish() {
   </div>`;
 }
 
+/* ---------- botón atrás del sistema ---------- */
+/* En Android el botón atrás cerraría la app entera, porque esto es una sola página.
+   Metemos una entrada de historial de mentira: al retroceder la consumimos y
+   navegamos por dentro. Desde el menú principal no la ponemos, para que atrás
+   sí salga de la app, que es lo que espera cualquiera. */
+
+function armBack() {
+  if (guarded) return;
+  history.pushState({ app: true }, "");
+  guarded = true;
+}
+
+window.addEventListener("popstate", () => {
+  guarded = false;
+  if (ses && ses.i > 0) { armBack(); back(); }
+  else if (ses) home();
+  else if (view !== "home") home();
+});
+
 /* ---------- eventos ---------- */
 
 const VIEWS = { home, practice, dict, stats };
 
 app.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-view],[data-unit],[data-opt],[data-check],[data-next],[data-start],[data-reset],[data-export],[data-import],[data-say],[data-toggle],[data-reload]");
+  const t = ev.target.closest("[data-view],[data-unit],[data-opt],[data-check],[data-next],[data-back],[data-start],[data-reset],[data-export],[data-import],[data-say],[data-toggle],[data-reload]");
   if (!t) return;
   const d = t.dataset;
   if (d.say !== undefined) { audio.speak(d.say); return; }
@@ -340,6 +392,7 @@ app.addEventListener("click", ev => {
     return;
   }
   if (d.opt !== undefined) { if (!ses.checked) { ses.selected = +d.opt; step(); } return; }
+  if (d.back) return back();
   if (d.check) return check();
   if (d.next) return next();
   if (d.unit) return startUnit(d.unit);
@@ -364,6 +417,7 @@ document.addEventListener("keydown", ev => {
     if (k < e.options.length) { ses.selected = k; step(); }
     return;
   }
+  if (ev.key === "ArrowLeft") return back();
   if (ev.key !== "Enter") return;
   if (ses.checked) next();
   else if (e.kind === "type") check();
